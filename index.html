@@ -279,7 +279,7 @@ gl.drawElements(gl.TRIANGLES,m.n,gl.UNSIGNED_SHORT,0);
 }
 
 const gT=[0,-GM,0],gC=[0,-GM,0],sk=[0,0,0];
-let sensors=false,live=false;
+let sensors=false,live=false,lastD=null,sgn=1;
 const FRAMED='motion sensors are blocked inside frames · open the page directly (host the file on your own site)';
 function scr(x,y){
 const a=(screen.orientation&&screen.orientation.angle!=null?screen.orientation.angle:(window.orientation||0))*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
@@ -289,12 +289,15 @@ function onOri(e){
 if(e.beta==null||e.gamma==null)return;
 const b=e.beta*Math.PI/180,g=e.gamma*Math.PI/180;
 const s=scr(Math.sin(g)*Math.cos(b),-Math.sin(b));
+lastD=[Math.sin(g)*Math.cos(b),-Math.sin(b),-Math.cos(g)*Math.cos(b)];
 gT[0]=s[0]*GM;gT[1]=s[1]*GM;gT[2]=-Math.cos(g)*Math.cos(b)*GM;live=true;
 }
 function onMot(e){
 const a=e.acceleration;
 if(!a||a.x==null)return;
-const s=scr(a.x,a.y),k=-GM/9.8;
+const ag=e.accelerationIncludingGravity;
+if(lastD&&ag&&ag.x!=null){const dt=ag.x*lastD[0]+ag.y*lastD[1]+ag.z*lastD[2];if(Math.abs(dt)>6)sgn=dt>0?-1:1}
+const s=scr(a.x,a.y),k=-sgn*GM/9.8;
 sk[0]=Math.max(-300,Math.min(300,s[0]*k));sk[1]=Math.max(-300,Math.min(300,s[1]*k));sk[2]=Math.max(-300,Math.min(300,a.z*k));
 }
 function msg(t){hint.style.transition='none';hint.style.opacity=1;hint.textContent=t}
